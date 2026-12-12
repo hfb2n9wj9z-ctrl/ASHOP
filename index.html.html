@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASHOP — Магазин MM2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* Базовые настройки типографики и тёмного фона */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090a0c;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    /* Пасмурный монохромный фон поля с грозовым небом */
+    .moody-bg {
+      background:
+        linear-gradient(180deg, rgba(10, 11, 13, 0.52) 0%, rgba(18, 20, 24, 0.72) 48%, rgba(8, 9, 11, 0.95) 100%),
+        radial-gradient(circle at 68% 20%, rgba(161, 161, 170, 0.18), transparent 46%),
+        radial-gradient(circle at 24% 16%, rgba(113, 113, 122, 0.15), transparent 52%),
+        linear-gradient(180deg, #1a1c20 0%, #2c2f35 36%, #141619 72%, #08090b 100%);
+    }
+
+    /* Тёмный металлический заголовок ASHOP */
+    .metallic-title {
+      background: linear-gradient(180deg, #71717a 0%, #3f3f46 50%, #18181b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.88));
+      letter-spacing: 0.08em;
+    }
+
+    /* Полупрозрачные стеклянные панели в тёмно-стальном стиле */
+    .glass-panel {
+      background: rgba(15, 17, 20, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(161, 161, 170, 0.18);
+    }
+
+    /* Карточка предмета с плавным откликом при наведении */
+    .item-card {
+      background: rgba(20, 22, 26, 0.9);
+      border: 1px solid rgba(161, 161, 170, 0.16);
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(228, 228, 231, 0.42);
+      background: rgba(27, 30, 35, 0.96);
+    }
+  </style>
+</head>
+<body class="moody-bg min-h-screen flex flex-col justify-between">
+  <!-- Декоративный монохромный силуэт поля с дикими цветами и склоняющимся деревом -->
+  <div class="pointer-events-none fixed inset-0 z-0 opacity-40" aria-hidden="true">
+    <svg class="w-full h-full object-cover" viewBox="0 0 1200 1600" preserveAspectRatio="xMidYMax slice">
+      <!-- Одинокое дерево, склоняющееся от ветра справа -->
+      <g fill="#0b0c0e">
+        <path d="M1010 920 Q1025 780 1055 670 L1072 675 Q1045 785 1032 920 Z" />
+        <path d="M1045 690 C990 650 950 580 985 520 C1015 470 1105 465 1145 525 C1175 570 1140 655 1075 685 Z" />
+      </g>
+      <!-- Дальняя линия деревьев на горизонте слева -->
+      <path fill="#0a0b0d" d="M0 780 Q140 735 280 765 Q410 740 540 775 L540 930 L0 930 Z" />
+      <!-- Поле и мелкие светлые полевые цветы -->
+      <rect x="0" y="880" width="1200" height="720" fill="#08090b" />
+      <g fill="#d4d4d8" opacity="0.58">
+        <circle cx="140" cy="1020" r="2.2" /><circle cx="152" cy="1026" r="1.8" /><circle cx="134" cy="1032" r="2" />
+        <circle cx="310" cy="1090" r="2.5" /><circle cx="322" cy="1095" r="1.8" /><circle cx="302" cy="1102" r="2" />
+        <circle cx="520" cy="1045" r="2.2" /><circle cx="534" cy="1050" r="2" /><circle cx="515" cy="1058" r="1.7" />
+        <circle cx="760" cy="1120" r="2.4" /><circle cx="775" cy="1125" r="2" /><circle cx="755" cy="1134" r="1.8" />
+        <circle cx="940" cy="1075" r="2.2" /><circle cx="954" cy="1082" r="1.8" /><circle cx="932" cy="1088" r="2" />
+        <circle cx="210" cy="1240" r="2.5" /><circle cx="225" cy="1246" r="2" /><circle cx="204" cy="1254" r="2.2" />
+        <circle cx="460" cy="1290" r="2.4" /><circle cx="474" cy="1296" r="1.9" /><circle cx="452" cy="1302" r="2.1" />
+        <circle cx="830" cy="1310" r="2.5" /><circle cx="846" cy="1318" r="2" /><circle cx="822" cy="1324" r="1.9" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Основной контейнер страницы -->
+  <div class="relative z-10 w-full max-w-2xl mx-auto px-4 py-8 sm:py-10">
+    <!-- Шапка с заголовком ASHOP, кнопками и промо-плашкой -->
+    <header class="text-center mb-6">
+      <h1 class="metallic-title text-5xl sm:text-6xl font-black tracking-widest select-none">
+        ASHOP
+      </h1>
+      <p class="mt-1 text-xs sm:text-sm uppercase tracking-[0.25em] text-zinc-400 font-semibold">
+        MM2 Шоп за грн
+      </p>
+
+      <!-- Панель быстрых действий: Отзывы, Поделиться ссылкой, Корзина -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+        <a
+          href="https://t.me/ashop_original"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-100 text-xs sm:text-sm font-semibold transition active:scale-95"
+        >
+          <span>💬</span>
+          <span>Посмотреть отзывы</span>
+        </a>
+
+        <button
+          id="copyLinkBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-700/70 text-zinc-200 text-xs sm:text-sm font-semibold transition active:scale-95 cursor-pointer"
+        >
+          <span>🔗</span>
+          <span id="copyLinkLabel">Поделиться ссылкой</span>
+        </button>
+
+        <button
+          id="openCartBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-white border border-zinc-200 text-zinc-950 text-xs sm:text-sm font-extrabold shadow-lg transition active:scale-95 cursor-pointer"
+        >
+          <span>🛒</span>
+          <span>Корзина</span>
+          <span id="cartBadgeCount" class="px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-100 text-xs font-bold">0</span>
+          <span id="cartBadgeTotal" class="text-zinc-700 font-bold">0 грн</span>
+        </button>
+      </div>
+
+      <!-- Промо-плашка про подарок от 100 грн и правило сделки -->
+      <div class="mt-4 glass-panel rounded-2xl px-4 py-3 text-xs sm:text-sm text-zinc-200 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="flex items-center gap-2 font-semibold">
+          <span>🎁</span>
+          <span>При покупке от <strong class="text-white">100 грн</strong> — подарок!</span>
+        </div>
+        <div class="text-zinc-400 font-medium">
+          Писать:
+          <a href="https://t.me/arthi10_7" target="_blank" rel="noopener noreferrer" class="text-zinc-100 font-bold hover:underline">@arthi10_7</a>
+          • Первым не иду
+        </div>
+      </div>
+
+      <!-- Видимая полоса подтверждения заказа с прямой ссылкой на @arthi10_7 -->
+      <div
+        id="orderConfirmationBar"
+        class="hidden mt-3 glass-panel rounded-2xl px-4 py-3 border border-zinc-500/50 text-xs sm:text-sm text-zinc-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left"
+      >
+        <div class="space-y-0.5 min-w-0">
+          <div id="orderConfirmationTitle" class="font-bold text-white">Заказ подготовлен для @arthi10_7</div>
+          <div id="orderConfirmationSub" class="text-xs text-zinc-400">Текст заказа скопирован в буфер обмена. Нажми кнопку, чтобы открыть личку:</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a
+            id="orderConfirmationPrefilledLink"
+            href="https://t.me/arthi10_7"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-extrabold transition active:scale-95"
+          >
+            <span>✈️</span>
+            <span>Открыть @arthi10_7</span>
+          </a>
+          <a
+            href="https://t.me/arthi10_7"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200 text-xs font-semibold transition active:scale-95"
+          >
+            <span>Прямая ссылка</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Основной блок каталога товаров -->
+    <main class="glass-panel rounded-2xl p-4 sm:p-6 shadow-2xl space-y-6">
+      <!-- Секция Годли -->
+      <section aria-labelledby="godlyHeading">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-3 mb-3.5">
+          <h2 id="godlyHeading" class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-zinc-100">
+            👑 Годли
+          </h2>
+          <span class="text-xs text-zinc-400">35 грн за шт.</span>
+        </div>
+        <div id="godlyGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+      </section>
+
+      <!-- Секция Редкие и праздничные -->
+      <section aria-labelledby="rareHeading">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-3 mb-3.5">
+          <h2 id="rareHeading" class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-zinc-100">
+            🔪 Редкие и праздничные
+          </h2>
+          <span class="text-xs text-zinc-400">Ножи и пистолеты</span>
+        </div>
+        <div id="rareGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+      </section>
+
+      <!-- Нижняя панель контактов и отзывов -->
+      <div class="mt-6 pt-4 border-t border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+        <div class="text-zinc-300 text-center sm:text-left">
+          <span>Писать: </span>
+          <a href="https://t.me/arthi10_7" target="_blank" rel="noopener noreferrer" class="font-bold text-white hover:underline">@arthi10_7</a>
+          <span class="mx-1.5 text-zinc-600">|</span>
+          <span class="text-zinc-400">Первым не иду</span>
+        </div>
+
+        <a
+          href="https://t.me/ashop_original"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 font-semibold transition active:scale-95"
+        >
+          <span>💬</span>
+          <span>Посмотреть отзывы</span>
+        </a>
+      </div>
+    </main>
+  </div>
+
+  <!-- Нижний колонтитул -->
+  <footer class="relative z-10 py-5 px-4 text-center text-xs text-zinc-500">
+    ASHOP • @arthi10_7 • Отзывы: https://t.me/ashop_original
+  </footer>
+
+  <!-- Модальное окно корзины -->
+  <div
+    id="cartModal"
+    class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cartModalTitle"
+  >
+    <div class="glass-panel w-full max-w-lg rounded-2xl p-5 sm:p-6 shadow-2xl border border-zinc-700/80 max-h-[88vh] flex flex-col">
+      <!-- Заголовок модального окна корзины -->
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3.5">
+        <div class="flex items-center gap-2.5">
+          <span class="text-lg">🛒</span>
+          <h2 id="cartModalTitle" class="text-base sm:text-lg font-extrabold text-zinc-100">
+            Корзина
+          </h2>
+          <span id="cartModalCount" class="px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-300 text-xs font-bold">
+            0 шт.
+          </span>
+        </div>
+        <button
+          id="closeCartBtn"
+          type="button"
+          aria-label="Закрыть корзину"
+          class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center font-bold transition cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Индикатор подарка при покупке от 100 грн -->
+      <div id="cartGiftBanner" class="mt-3.5 px-3.5 py-2.5 rounded-xl bg-zinc-900/95 border border-zinc-800 text-xs sm:text-sm text-zinc-300"></div>
+
+      <!-- Список товаров в корзине -->
+      <div id="cartItemsList" class="mt-3.5 space-y-2.5 overflow-y-auto pr-1 flex-1 min-h-[120px]"></div>
+
+      <!-- Итого и кнопки оформления -->
+      <div class="mt-4 pt-4 border-t border-zinc-800 space-y-3">
+        <div class="flex items-center justify-between text-sm sm:text-base">
+          <span class="text-zinc-400 font-medium">Итого:</span>
+          <span id="cartTotalSum" class="text-lg font-black text-white">0 грн</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button
+            id="clearCartBtn"
+            type="button"
+            class="px-4 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs sm:text-sm font-bold transition active:scale-95 cursor-pointer"
+          >
+            Очистить
+          </button>
+          <button
+            id="buyCartBtn"
+            type="button"
+            class="flex-1 px-5 py-3 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs sm:text-sm font-black shadow-lg transition active:scale-95 cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+          >
+            Купить
+          </button>
+        </div>
+
+        <!-- Прямые видимые ссылки в личку @arthi10_7 внутри корзины -->
+        <div id="cartDirectLinksBox" class="rounded-xl bg-zinc-900/95 border border-zinc-700/80 p-3 text-xs text-zinc-200 space-y-2">
+          <div class="font-semibold text-zinc-100">Переход в личку продавца:</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              id="cartPrefilledBuyAnchor"
+              href="https://t.me/arthi10_7"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-extrabold transition"
+            >
+              <span>✈️</span>
+              <span>Написать @arthi10_7 с заказом</span>
+            </a>
+            <a
+              href="https://t.me/arthi10_7"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-200 font-semibold transition"
+            >
+              <span>https://t.me/arthi10_7</span>
+            </a>
+          </div>
+        </div>
+
+        <p class="text-[11px] sm:text-xs text-zinc-400 text-center">
+          Личка: <a href="https://t.me/arthi10_7" target="_blank" rel="noopener noreferrer" class="text-zinc-200 font-semibold hover:underline">@arthi10_7</a> • Первым не иду
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление внизу экрана -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-100 text-zinc-950 text-xs sm:text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <script>
+    // Константы магазина ASHOP
+    const TELEGRAM_USERNAME = 'arthi10_7';
+    const REVIEWS_CHANNEL_URL = 'https://t.me/ashop_original';
+    const GIFT_THRESHOLD = 100;
+
+    // Каталог Годли (35 грн)
+    const GODLY_ITEMS = [
+      { id: 'shark', name: 'Акула', price: 35, kind: 'gun', accent: '#dc2626', blade: '#a1a1aa' },
+      { id: 'elderwood-revolver', name: 'Револьвер Элдервуда', price: 35, kind: 'gun', accent: '#a855f7', blade: '#52525b' },
+      { id: 'iceblaster', name: 'Холодный пулемет', price: 35, kind: 'gun', accent: '#38bdf8', blade: '#94a3b8' },
+      { id: 'gingermint', name: 'Gingermint', price: 35, kind: 'gun', accent: '#ef4444', blade: '#f4f4f5' }
+    ];
+
+    // Каталог Редких и праздничных предметов (ножи и пистолеты)
+    const RARE_HOLIDAY_ITEMS = [
+      { id: 'slime', name: 'Слайм', price: 10, kind: 'knife', accent: '#22c55e', blade: '#4ade80' },
+      { id: 'corn-candy', name: 'Конфеты из кукурузы', price: 5, kind: 'knife', accent: '#f59e0b', blade: '#d97706' },
+      { id: 'candy-corn-gun', name: 'Кукуруза конфет', price: 5, kind: 'gun', accent: '#f97316', blade: '#fb923c' },
+      { id: 'spooky-wood', name: 'Страшное дерево', price: 5, kind: 'knife', accent: '#ea580c', blade: '#3f3f46' },
+      { id: 'drool', name: 'Слюни', price: 5, kind: 'knife', accent: '#84cc16', blade: '#a3e635' },
+      { id: 'spooky-ghost', name: 'Призрачный', price: 5, kind: 'knife', accent: '#e4e4e7', blade: '#71717a' },
+      { id: 'brew', name: 'Варить', price: 5, kind: 'knife', accent: '#65a30d', blade: '#4d7c0f' },
+      { id: 'neopolitan', name: 'Neopolitan', price: 5, kind: 'knife', accent: '#ec4899', blade: '#f5d0fe' },
+      { id: 'cherry', name: 'Вишня', price: 5, kind: 'gun', accent: '#e11d48', blade: '#fda4af' },
+      { id: 'clown', name: 'Клоун', price: 5, kind: 'gun', accent: '#eab308', blade: '#3b82f6' }
+    ];
+
+    const ALL_ITEMS = [...GODLY_ITEMS, ...RARE_HOLIDAY_ITEMS];
+    const ITEMS_BY_ID = Object.fromEntries(ALL_ITEMS.map((item) => [item.id, item]));
+
+    // Состояние корзины: { [itemId]: quantity }
+    const cartState = {};
+
+    // Генерация стилизованной SVG-иконки для ножа или пистолета
+    function createWeaponSvg(item) {
+      if (item.kind === 'knife') {
+        return `
+          <svg class="w-11 h-11 shrink-0 rounded-lg bg-zinc-950/90 p-1.5 border border-zinc-800" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M12 46 L44 14 C48 10 53 11 54 15 C55 20 51 27 45 33 L24 44 Z" fill="${item.blade}" stroke="#e4e4e7" stroke-width="1.5" />
+            <path d="M18 41 L25 48 L21 52 L14 45 Z" fill="${item.accent}" />
+            <path d="M14 45 L8 51 C6.5 52.5 6.5 55 8 56.5 C9.5 58 12 58 13.5 56.5 L19 51 Z" fill="#27272a" stroke="#71717a" stroke-width="1.4" />
+          </svg>
+        `;
+      }
+
+      return `
+        <svg class="w-11 h-11 shrink-0 rounded-lg bg-zinc-950/90 p-1.5 border border-zinc-800" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M12 22 H48 L52 27 H45 V33 H28 L23 49 H14 L18 33 H12 Z" fill="${item.blade}" stroke="#e4e4e7" stroke-width="1.5" stroke-linejoin="round" />
+          <rect x="20" y="24" width="16" height="5" rx="1.5" fill="${item.accent}" />
+          <circle cx="34" cy="36" r="3" fill="#18181b" stroke="${item.accent}" stroke-width="1.5" />
+        </svg>
+      `;
+    }
+
+    // Формирование текста заказа для корзины
+    function buildCartOrderMessage(entries) {
+      const lines = entries.map(({ item, qty }) => `• ${item.name} — ${qty} шт. (${item.price * qty} грн)`);
+      const totalSum = entries.reduce((sum, { item, qty }) => sum + item.price * qty, 0);
+      const giftLine = totalSum >= GIFT_THRESHOLD
+        ? '🎁 Сумма от 100 грн — положен подарок!'
+        : `До подарка от 100 грн: ещё ${GIFT_THRESHOLD - totalSum} грн`;
+
+      return [
+        'Привет! Хочу купить в ASHOP следующие предметы:',
+        ...lines,
+        `Итого: ${totalSum} грн`,
+        giftLine,
+        'Первым не иду.'
+      ].join('\n');
+    }
+
+    // Формирование текста заказа для одного предмета
+    function buildSingleOrderMessage(item) {
+      const giftLine = item.price >= GIFT_THRESHOLD
+        ? '🎁 Сумма от 100 грн — положен подарок!'
+        : `До подарка от 100 грн: ещё ${GIFT_THRESHOLD - item.price} грн`;
+
+      return [
+        'Привет! Хочу купить в ASHOP предмет:',
+        `• ${item.name} — 1 шт. (${item.price} грн)`,
+        `Итого: ${item.price} грн`,
+        giftLine,
+        'Первым не иду.'
+      ].join('\n');
+    }
+
+    // Сборка ссылки Telegram с подставленным сообщением
+    function buildTelegramUrl(messageText) {
+      if (!messageText) {
+        return `https://t.me/${TELEGRAM_USERNAME}`;
+      }
+      return `https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(messageText)}`;
+    }
+
+    // Безопасное копирование текста заказа в буфер обмена
+    function copyTextSafely(text) {
+      if (!text) return false;
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, 999999);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        return Boolean(ok);
+      } catch (error) {
+        return false;
+      }
+    }
+
+    // Синхронный запуск перехода по реальному элементу <a> без асинхронных задержек
+    function triggerSynchronousAnchorClick(url, labelText) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.style.position = 'fixed';
+      link.style.left = '-9999px';
+      link.textContent = labelText || 'Открыть Telegram';
+      document.body.appendChild(link);
+
+      try {
+        link.click();
+      } catch (error) {
+        window.location.href = url;
+      } finally {
+        setTimeout(() => {
+          if (link.parentNode) {
+            link.parentNode.removeChild(link);
+          }
+        }, 150);
+      }
+    }
+
+    // Обновление видимой панели подтверждения и ссылок внутри корзины
+    function updateOrderLinksAndBanner(url, summaryLabel) {
+      const safeUrl = url || `https://t.me/${TELEGRAM_USERNAME}`;
+
+      const cartAnchor = document.getElementById('cartPrefilledBuyAnchor');
+      if (cartAnchor) {
+        cartAnchor.href = safeUrl;
+      }
+
+      const banner = document.getElementById('orderConfirmationBar');
+      const bannerTitle = document.getElementById('orderConfirmationTitle');
+      const bannerLink = document.getElementById('orderConfirmationPrefilledLink');
+
+      if (bannerTitle && summaryLabel) {
+        bannerTitle.textContent = `Заказ готов для @${TELEGRAM_USERNAME}: ${summaryLabel}`;
+      }
+      if (bannerLink) {
+        bannerLink.href = safeUrl;
+      }
+      if (banner) {
+        banner.classList.remove('hidden');
+      }
+    }
+
+    // Единый обработчик нажатия «Купить» (для карточки товара или корзины)
+    function handleBuyAction(messageText, summaryLabel) {
+      const telegramUrl = buildTelegramUrl(messageText);
+      copyTextSafely(messageText);
+      updateOrderLinksAndBanner(telegramUrl, summaryLabel);
+      triggerSynchronousAnchorClick(telegramUrl, `Купить ${summaryLabel || ''}`);
+      showToast('Открываем @arthi10_7 • текст заказа скопирован');
+    }
+
+    // Получение списка позиций в корзине
+    function getCartEntries() {
+      return Object.entries(cartState)
+        .filter(([, qty]) => qty > 0)
+        .map(([id, qty]) => ({ item: ITEMS_BY_ID[id], qty }))
+        .filter((entry) => Boolean(entry.item));
+    }
+
+    // Изменение количества товара в корзине
+    function changeItemQty(itemId, delta) {
+      const item = ITEMS_BY_ID[itemId];
+      if (!item) return;
+
+      const currentQty = cartState[itemId] || 0;
+      const nextQty = currentQty + delta;
+
+      if (nextQty <= 0) {
+        delete cartState[itemId];
+      } else {
+        cartState[itemId] = nextQty;
+      }
+
+      renderItems();
+      renderCartUI();
+
+      if (delta > 0) {
+        showToast(`Добавлено: ${item.name} (${nextQty} шт.)`);
+      }
+    }
+
+    // Удаление товара из корзины
+    function removeItemFromCart(itemId) {
+      const item = ITEMS_BY_ID[itemId];
+      if (!cartState[itemId]) return;
+      delete cartState[itemId];
+      renderItems();
+      renderCartUI();
+      if (item) {
+        showToast(`Удалено: ${item.name}`);
+      }
+    }
+
+    // Очистка корзины
+    function clearCart() {
+      Object.keys(cartState).forEach((key) => delete cartState[key]);
+      renderItems();
+      renderCartUI();
+      showToast('Корзина очищена');
+    }
+
+    // Отображение короткого уведомления внизу экрана
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    // Рендер карточек в секции каталога
+    function renderGrid(containerId, items) {
+      const grid = document.getElementById(containerId);
+      grid.innerHTML = items.map((item) => {
+        const qtyInCart = cartState[item.id] || 0;
+        const singleMessage = buildSingleOrderMessage(item);
+        const singleUrl = buildTelegramUrl(singleMessage);
+
+        return `
+          <div class="item-card rounded-xl p-3.5 flex items-center justify-between gap-2.5 group">
+            <div class="flex items-center gap-3 min-w-0">
+              ${createWeaponSvg(item)}
+              <div class="min-w-0">
+                <div class="text-sm sm:text-base font-bold text-zinc-100 truncate group-hover:text-white">
+                  ${item.name}
+                </div>
+                <div class="text-xs sm:text-sm font-semibold text-zinc-400 mt-0.5">
+                  ${item.price} грн
+                  ${qtyInCart > 0 ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-100 text-[11px] font-bold">в корзине: ${qtyInCart}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a
+                href="${singleUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-buy-single-id="${item.id}"
+                class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600/80 text-zinc-100 text-xs font-bold transition active:scale-95"
+              >
+                Купить
+              </a>
+              <button
+                type="button"
+                data-add-id="${item.id}"
+                class="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-extrabold transition active:scale-95 cursor-pointer"
+              >
+                ${qtyInCart > 0 ? `+1 (${qtyInCart})` : 'В корзину'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-buy-single-id]').forEach((anchorEl) => {
+        anchorEl.addEventListener('click', (event) => {
+          event.preventDefault();
+          const itemId = anchorEl.getAttribute('data-buy-single-id');
+          const item = ITEMS_BY_ID[itemId];
+          if (!item) return;
+          const msg = buildSingleOrderMessage(item);
+          handleBuyAction(msg, `${item.name} (${item.price} грн)`);
+        });
+      });
+
+      grid.querySelectorAll('[data-add-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const itemId = btn.getAttribute('data-add-id');
+          changeItemQty(itemId, 1);
+        });
+      });
+    }
+
+    // Обновление бейджа корзины и списка позиций в модальном окне
+    function renderCartUI() {
+      const entries = getCartEntries();
+      const totalCount = entries.reduce((sum, { qty }) => sum + qty, 0);
+      const totalSum = entries.reduce((sum, { item, qty }) => sum + item.price * qty, 0);
+
+      document.getElementById('cartBadgeCount').textContent = String(totalCount);
+      document.getElementById('cartBadgeTotal').textContent = `${totalSum} грн`;
+      document.getElementById('cartModalCount').textContent = `${totalCount} шт.`;
+      document.getElementById('cartTotalSum').textContent = `${totalSum} грн`;
+
+      const cartAnchor = document.getElementById('cartPrefilledBuyAnchor');
+      if (cartAnchor) {
+        if (entries.length > 0) {
+          cartAnchor.href = buildTelegramUrl(buildCartOrderMessage(entries));
+        } else {
+          cartAnchor.href = `https://t.me/${TELEGRAM_USERNAME}`;
+        }
+      }
+
+      const giftBanner = document.getElementById('cartGiftBanner');
+      if (totalSum >= GIFT_THRESHOLD) {
+        giftBanner.className = 'mt-3.5 px-3.5 py-2.5 rounded-xl bg-zinc-800/95 border border-zinc-500/60 text-xs sm:text-sm text-white font-semibold flex items-center gap-2';
+        giftBanner.innerHTML = '<span>🎁</span><span>Отлично! Сумма заказа от 100 грн — к заказу положен подарок.</span>';
+      } else {
+        const left = GIFT_THRESHOLD - totalSum;
+        giftBanner.className = 'mt-3.5 px-3.5 py-2.5 rounded-xl bg-zinc-900/95 border border-zinc-800 text-xs sm:text-sm text-zinc-300 flex items-center gap-2';
+        giftBanner.innerHTML = `<span>🎁</span><span>До подарка от 100 грн не хватает <strong class="text-white">${left} грн</strong>.</span>`;
+      }
+
+      const listEl = document.getElementById('cartItemsList');
+      const buyBtn = document.getElementById('buyCartBtn');
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-10 text-center text-zinc-400 text-sm">
+            Корзина пуста. Нажми <span class="text-zinc-200 font-semibold">«В корзину»</span> на нужных предметах.
+          </div>
+        `;
+        buyBtn.disabled = true;
+        return;
+      }
+
+      buyBtn.disabled = false;
+      listEl.innerHTML = entries.map(({ item, qty }) => {
+        const subtotal = item.price * qty;
+        return `
+          <div class="rounded-xl bg-zinc-900/90 border border-zinc-800 p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${createWeaponSvg(item)}
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-zinc-100 truncate">${item.name}</div>
+                <div class="text-xs text-zinc-400">${item.price} грн × ${qty} = <strong class="text-zinc-200">${subtotal} грн</strong></div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                data-dec-id="${item.id}"
+                aria-label="Уменьшить количество ${item.name}"
+                class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-bold text-sm flex items-center justify-center transition cursor-pointer"
+              >
+                −
+              </button>
+              <span class="w-6 text-center text-xs font-extrabold text-zinc-100">${qty}</span>
+              <button
+                type="button"
+                data-inc-id="${item.id}"
+                aria-label="Увеличить количество ${item.name}"
+                class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-bold text-sm flex items-center justify-center transition cursor-pointer"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                data-del-id="${item.id}"
+                aria-label="Удалить ${item.name}"
+                class="ml-1 w-8 h-8 rounded-lg bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-100 text-xs font-bold flex items-center justify-center transition cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-dec-id]').forEach((btn) => {
+        btn.addEventListener('click', () => changeItemQty(btn.getAttribute('data-dec-id'), -1));
+      });
+      listEl.querySelectorAll('[data-inc-id]').forEach((btn) => {
+        btn.addEventListener('click', () => changeItemQty(btn.getAttribute('data-inc-id'), 1));
+      });
+      listEl.querySelectorAll('[data-del-id]').forEach((btn) => {
+        btn.addEventListener('click', () => removeItemFromCart(btn.getAttribute('data-del-id')));
+      });
+    }
+
+    // Инициализация модального окна корзины
+    function initCartModal() {
+      const modal = document.getElementById('cartModal');
+      const openBtn = document.getElementById('openCartBtn');
+      const closeBtn = document.getElementById('closeCartBtn');
+      const clearBtn = document.getElementById('clearCartBtn');
+      const buyBtn = document.getElementById('buyCartBtn');
+      const cartAnchor = document.getElementById('cartPrefilledBuyAnchor');
+
+      function openModal() {
+        renderCartUI();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      openBtn.addEventListener('click', openModal);
+      closeBtn.addEventListener('click', closeModal);
+      clearBtn.addEventListener('click', clearCart);
+
+      modal.addEventListener('click', (event) => {
+        if (event.target === modal) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      buyBtn.addEventListener('click', () => {
+        const entries = getCartEntries();
+        if (entries.length === 0) return;
+        const messageText = buildCartOrderMessage(entries);
+        const totalSum = entries.reduce((sum, { item, qty }) => sum + item.price * qty, 0);
+        handleBuyAction(messageText, `${totalSum} грн`);
+      });
+
+      if (cartAnchor) {
+        cartAnchor.addEventListener('click', (event) => {
+          const entries = getCartEntries();
+          if (entries.length === 0) return;
+          event.preventDefault();
+          const messageText = buildCartOrderMessage(entries);
+          const totalSum = entries.reduce((sum, { item, qty }) => sum + item.price * qty, 0);
+          handleBuyAction(messageText, `${totalSum} грн`);
+        });
+      }
+    }
+
+    // Рендер всех разделов товаров
+    function renderItems() {
+      renderGrid('godlyGrid', GODLY_ITEMS);
+      renderGrid('rareGrid', RARE_HOLIDAY_ITEMS);
+    }
+
+    // Копирование ссылки магазина для общего доступа
+    function initShareButton() {
+      const copyBtn = document.getElementById('copyLinkBtn');
+      const copyLabel = document.getElementById('copyLinkLabel');
+
+      copyBtn.addEventListener('click', () => {
+        const shareUrl = window.location.href && window.location.href.startsWith('http')
+          ? window.location.href
+          : REVIEWS_CHANNEL_URL;
+
+        const copied = copyTextSafely(shareUrl);
+        if (copied) {
+          copyLabel.textContent = 'Ссылка скопирована ✓';
+          showToast('Ссылка скопирована — можно отправить всем');
+          setTimeout(() => {
+            copyLabel.textContent = 'Поделиться ссылкой';
+          }, 2200);
+        } else {
+          showToast(`Ссылка: ${shareUrl}`);
+        }
+      });
+    }
+
+    renderItems();
+    renderCartUI();
+    initCartModal();
+    initShareButton();
+  </script>
+</body>
+</html>
